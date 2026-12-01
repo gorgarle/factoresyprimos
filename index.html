@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Factores y primos</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--acc:#7b3fc4;--bg:#e8eef2;--ink:#17323f;--mut:#566c77;--card:#fff;--line:#c9d6dd;--ok:#1f8a5b;--okbg:#dff3e9;--warn:#b4531a;--warnbg:#fde9d9;--info:#1c5d8c;--infobg:#dcecf7;--btn:#17323f;--btnink:#fff;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--acc:#c9a0ff;--bg:#0f1c23;--ink:#e6f0f4;--mut:#9ab0ba;--card:#182a33;--line:#2b4350;--ok:#6fe0a7;--okbg:#17382b;--warn:#ffb27a;--warnbg:#402515;--info:#8cc8f0;--infobg:#17303f;--btn:#e6f0f4;--btnink:#0f1c23;color-scheme:dark}}
+:root[data-theme="dark"]{--acc:#c9a0ff;--bg:#0f1c23;--ink:#e6f0f4;--mut:#9ab0ba;--card:#182a33;--line:#2b4350;--ok:#6fe0a7;--okbg:#17382b;--warn:#ffb27a;--warnbg:#402515;--info:#8cc8f0;--infobg:#17303f;--btn:#e6f0f4;--btnink:#0f1c23;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Fredoka",system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-tap-highlight-color:transparent}
+main{max-width:760px;margin:0 auto;padding:12px 14px 30px}
+[hidden]{display:none!important}
+.hd{display:flex;align-items:center;gap:12px;margin-bottom:8px}
+h1{margin:0;font-size:clamp(24px,6.5vw,32px);line-height:1.1;letter-spacing:-.5px}
+.sub{color:var(--mut);margin:4px 0 14px;font-size:16px}
+.grid{display:grid;gap:12px}
+.card{display:flex;gap:14px;align-items:center;text-align:left;font:inherit;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:18px;padding:14px 16px;cursor:pointer;box-shadow:0 4px 0 var(--line)}
+.card:active{transform:translateY(2px);box-shadow:0 2px 0 var(--line)}
+.card i{font-style:normal;font-size:34px;flex:0 0 46px;text-align:center}
+.card b{display:block;font-size:19px}.card span{color:var(--mut);font-size:14px;line-height:1.25}
+.msg{margin:10px 0;padding:12px 14px;border-radius:14px;font-size:17px;line-height:1.35;min-height:52px;border:2px solid transparent}
+.msg.info{background:var(--infobg);color:var(--info);border-color:var(--info)}
+.msg.ok{background:var(--okbg);color:var(--ok);border-color:var(--ok)}
+.msg.warn{background:var(--warnbg);color:var(--warn);border-color:var(--warn)}
+.wrap{position:relative;touch-action:none;border-radius:18px;box-shadow:0 8px 0 rgba(0,0,0,.18);user-select:none;-webkit-user-select:none;overflow:hidden}
+canvas{display:block;touch-action:none;cursor:crosshair}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+button.b{font:600 17px/1 "Fredoka",system-ui,sans-serif;border:2px solid var(--btn);background:transparent;color:var(--ink);padding:13px 16px;border-radius:14px;cursor:pointer;flex:1 1 auto;min-height:48px}
+button.b.main{background:var(--btn);color:var(--btnink)}
+button.b.on{background:var(--info);border-color:var(--info);color:#fff}
+button.b.sm{flex:0 0 auto;min-height:42px;padding:9px 14px}
+button.b:active{transform:translateY(1px)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--info);outline-offset:2px}
+.rep{margin:12px 0 0;padding:0;list-style:none;display:grid;gap:8px}
+.rep li{background:var(--card);border:2px solid var(--line);border-radius:12px;padding:10px 12px;font-size:16px;line-height:1.3;display:flex;gap:10px;align-items:flex-start}
+.rep .dot{flex:0 0 24px;height:24px;border-radius:50%;background:var(--c);color:#fff;font-size:13px;font-weight:700;display:grid;place-items:center}
+.rep li.good{border-color:var(--ok)}.rep li.bad{border-color:var(--warn)}
+.pick{display:flex;gap:8px;align-items:center;margin-top:14px;color:var(--mut);font-size:15px;flex-wrap:wrap}
+input.n{font:600 18px "Fredoka",system-ui,sans-serif;width:80px;padding:10px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);text-align:center}
+.q{margin-top:16px;font-size:18px;font-weight:600}
+.cb{display:grid;grid-template-columns:repeat(10,1fr);gap:4px}
+.cb button{font:600 clamp(13px,3.8vw,18px) "Fredoka",system-ui,sans-serif;aspect-ratio:1;border:2px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);padding:0;cursor:pointer;position:relative}
+.cb .x{opacity:.4;background:var(--warnbg);color:var(--warn);text-decoration:line-through}
+.cb .cur{background:var(--info);color:#fff;border-color:var(--info)}
+.cb .pr{background:var(--ok);color:#fff;border-color:var(--ok)}
+.cb .hint{outline:3px dashed var(--info)}
+.cb .shake{animation:sh .3s}
+@keyframes sh{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.tree{overflow-x:auto;padding:10px 0 16px}
+.tin{position:relative;display:inline-block;min-width:100%;text-align:center}
+.tin svg{position:absolute;left:0;top:0;pointer-events:none}
+#tree{position:relative}
+.t{display:inline-flex;flex-direction:column;align-items:center;vertical-align:top}
+.kids{display:flex;gap:14px;margin-top:34px;align-items:flex-start;justify-content:center}
+.nd{font:700 20px "Fredoka",system-ui,sans-serif;min-width:52px;padding:8px 12px;border-radius:14px;border:3px solid var(--btn);background:var(--card);color:var(--ink);cursor:pointer}
+.nd.sel{background:var(--info);border-color:var(--info);color:#fff}
+.nd.bad{border-color:var(--warn);background:var(--warnbg);color:var(--warn)}
+.nd.fin{background:var(--acc);border-color:var(--acc);color:#fff}
+.chp{display:inline-block;background:var(--acc);color:#fff;border-radius:9px;padding:0 8px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.chip{font:600 16px "Fredoka",system-ui,sans-serif;border:2px solid var(--acc);background:var(--card);color:var(--ink);border-radius:999px;padding:5px 11px;cursor:pointer}
+.lad{display:inline-grid;grid-template-columns:auto auto;font-size:26px;font-weight:600;margin:10px 0}
+.lad span{padding:4px 14px;min-width:60px;text-align:right}
+.lad .l{border-right:4px solid var(--ink)}.lad .r{text-align:left;color:var(--info)}.lad .fin{color:var(--acc);font-weight:700}
+.big{font-size:clamp(70px,24vw,110px);font-weight:700;text-align:center;line-height:1.1;margin:6px 0}
+.bar{height:14px;border-radius:9px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;width:100%;background:var(--ok)}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.opts button{font:700 30px "Fredoka",system-ui,sans-serif;padding:20px 8px;border-radius:16px;border:3px solid var(--btn);background:var(--card);color:var(--ink);cursor:pointer}
+.opts button.sel{background:var(--info);color:#fff;border-color:var(--info)}
+.hud{display:flex;justify-content:space-between;font-size:18px;font-weight:600;margin:6px 0 10px}
+</style>
+</head>
+<body>
+<main>
+<div class="hd"><button class="b sm" id="back" hidden>← Inicio</button><h1 id="ttl">Factores y primos</h1></div>
+
+<section id="home">
+  <p class="sub">Elige un reto para jugar con los números.</p>
+  <div class="grid">
+    <button class="card" data-go="g1"><i>🟧</i><div><b>Forma rectángulos</b><span>Forma todos los rectángulos de un número en el geoplano.</span></div></button>
+    <button class="card" data-go="g2"><i>🧮</i><div><b>Criba de Eratóstenes</b><span>Tacha múltiplos y descubre los primos menores de 100.</span></div></button>
+    <button class="card" data-go="g3"><i>🌳</i><div><b>Árbol de factores</b><span>Rompe un número en productos hasta llegar a los primos.</span></div></button>
+    <button class="card" data-go="g4"><i>➗</i><div><b>Descomposición con la raya</b><span>Divide entre primos, como toda la vida.</span></div></button>
+    <button class="card" data-go="g5"><i>⏱️</i><div><b>Encuentra los primos</b><span>Niveles de 5 retos contra el reloj. ¡Suma puntos!</span></div></button>
+  </div>
+</section>
+
+<section id="g1" hidden>
+  <div class="msg info" id="m1" role="status" aria-live="polite"></div>
+  <div class="hud"><span>Número: <b id="num">12</b></span><span>Aciertos: <b id="score">0 / 0</b></span></div>
+  <div class="wrap" id="wrap1"><canvas id="cv" aria-label="Geoplano"></canvas></div>
+  <div class="row">
+    <button class="b on" id="bNewB">Nueva goma</button>
+    <button class="b" id="bDel">Borrar goma</button>
+    <button class="b" id="bFull">Ver todo</button>
+  </div>
+  <div class="row"><button class="b main" id="bDone">He terminado</button></div>
+  <ul class="rep" id="rep"></ul>
+  <div class="q">¿Este número es primo?</div>
+  <div class="row"><button class="b main" id="bPrimo">Es primo</button><button class="b main" id="bComp">No es primo</button><button class="b" id="bNew">Número nuevo</button></div>
+  <div class="pick">Elegir número (10–50): <input class="n" id="pick" type="number" inputmode="numeric" min="10" max="50"> <button class="b sm" id="bGo">Ir</button></div>
+</section>
+
+<section id="g2" hidden>
+  <div class="msg info" id="m2" role="status" aria-live="polite"></div>
+  <div class="cb" id="cb"></div>
+  <div class="row"><button class="b" id="cHint">Pista</button><button class="b" id="cRes">Empezar de nuevo</button></div>
+</section>
+
+<section id="g3" hidden>
+  <div class="msg info" id="m3" role="status" aria-live="polite"></div>
+  <div class="tree"><div class="tin" id="tin"><svg id="tsvg" aria-hidden="true"></svg><div id="tree"></div></div></div>
+  <div id="tpanel" class="row" hidden style="align-items:center">
+    <span id="tlab" style="font-size:18px"></span>
+    <input class="n" id="ta" type="number" inputmode="numeric" min="1" style="width:70px"> ×
+    <input class="n" id="tb" type="number" inputmode="numeric" min="1" style="width:70px">
+    <button class="b main sm" id="tBreak">Romper</button>
+    <button class="b sm" id="tUndo">Deshacer rotura</button>
+  </div>
+  <div class="q" id="tstl" hidden>Igualdades paso a paso</div>
+  <ul class="rep" id="tsteps"></ul>
+  <div class="row"><button class="b main" id="tCheck">Comprobar</button><button class="b" id="tNew">Otro número</button></div>
+  <ul class="rep" id="trep"></ul>
+</section>
+
+<section id="g4" hidden>
+  <div class="msg info" id="m4" role="status" aria-live="polite"></div>
+  <div class="q" style="margin-top:6px;font-size:16px">Toca un primo para dividir</div>
+  <div class="chips" id="rchips"></div>
+  <div style="text-align:center"><div class="lad" id="lad"></div></div>
+  <div id="rfin" style="text-align:center;font-size:19px;line-height:1.5;margin:6px 0" hidden></div>
+  <div class="row"><button class="b main" id="rDone">Terminado</button><button class="b" id="rUndo">Deshacer</button><button class="b" id="rNew">Otro número</button></div>
+</section>
+
+<section id="g5" hidden>
+  <div class="msg info" id="m5" role="status" aria-live="polite"></div>
+  <div class="row" style="margin-top:0"><button class="b on" id="qm0">Sí o no</button><button class="b" id="qm1">Elige el primo</button></div>
+  <div class="hud"><span id="qs">Puntos: 0</span><span id="ql"></span></div>
+  <div class="bar"><i id="qbar"></i></div>
+  <div id="qbox"></div>
+</section>
+</main>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)};
+function say(i,t,k){var m=$("m"+i);m.className="msg "+k;m.innerHTML=t}
+function isPrime(x){if(x<2)return false;for(var i=2;i*i<=x;i++)if(x%i===0)return false;return true}
+function pairs(x){var p=[];for(var a=1;a*a<=x;a++)if(x%a===0)p.push([a,x/a]);return p}
+function fmtF(a){var c={},o=[];a.forEach(function(p){c[p]=(c[p]||0)+1});Object.keys(c).sort(function(x,y){return x-y}).forEach(function(p){o.push(c[p]>1?p+"<sup>"+c[p]+"</sup>":p)});return o.join(" × ")}
+function rnd(a,b){return a+Math.floor(Math.random()*(b-a+1))}
+var TITLES={home:"Factores y primos",g1:"Forma rectángulos",g2:"Criba de Eratóstenes",g3:"Árbol de factores",g4:"Descomposición con la raya",g5:"Encuentra los primos"};
+var cur="home";
+function go(id){
+  ["home","g1","g2","g3","g4","g5"].forEach(function(s){$(s).hidden=s!==id});
+  cur=id;$("ttl").textContent=TITLES[id];$("back").hidden=id==="home";
+  clearInterval(Q.iv);epoch++;demo=null;busy=false;drag=null;ghost=null;clearInterval(tick);
+  if(id==="g1"){if(!n)newNumber();else{layout()}}
+  if(id==="g2")cInit();if(id==="g3")tNew();if(id==="g4")rNew();if(id==="g5")qInit();
+  window.scrollTo(0,0);
+}
+document.querySelectorAll("[data-go]").forEach(function(b){b.onclick=function(){go(b.getAttribute("data-go"))}});
+$("back").onclick=function(){go("home")};
+
+/* ================= 1 · GEOPLANO ================= */
+var cv=$("cv"),ctx=cv.getContext("2d"),wrap=$("wrap1"),rep=$("rep");
+var COLORS=["#e63946","#1d7fd6","#f4a000","#2a9d8f","#8e44ad","#e76f51","#43aa8b","#d62899"];
+var PAD=18,n=0,vc,vr,cell,W,H,bands=[],drag=null,anim=null,demo=null,ghost=null,busy=false,guessed,checked,lastAct,nudged,tick,lastE,epoch=0,score={ok:0,tot:0},lastN=0,newMode,delMode,full;
+function listAll(){return pairs(n).map(function(p){return p[0]+" × "+p[1]}).join(", ")}
+function touch(){lastAct=Date.now();nudged=false}
+function nextColor(){return COLORS[bands.length%COLORS.length]}
+function px(i,j){return{x:PAD+i*cell,y:PAD+j*cell}}
+function polyPx(P){return P.map(function(p){return px(p[0],p[1])})}
+function ez(t){return t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2}
+function cl(v,a,b){return Math.max(a,Math.min(b,v))}
+function snap(i,j){return[cl(Math.round(i),0,n),cl(Math.round(j),0,n)]}
+function simp(P){
+  var Q=[],i;P.forEach(function(p){var l=Q[Q.length-1];if(!l||l[0]!==p[0]||l[1]!==p[1])Q.push(p)});
+  if(Q.length>1&&Q[0][0]===Q[Q.length-1][0]&&Q[0][1]===Q[Q.length-1][1])Q.pop();
+  var ch=true;while(ch&&Q.length>2){ch=false;for(i=0;i<Q.length;i++){var a=Q[(i+Q.length-1)%Q.length],b=Q[i],c=Q[(i+1)%Q.length];
+    if((b[0]-a[0])*(c[1]-b[1])-(b[1]-a[1])*(c[0]-b[0])===0){Q.splice(i,1);ch=true;break}}}
+  return Q;
+}
+function rectDims(P0){
+  var P=simp(P0);if(P.length!==4)return null;var xs=[],ys=[];
+  P.forEach(function(p){if(xs.indexOf(p[0])<0)xs.push(p[0]);if(ys.indexOf(p[1])<0)ys.push(p[1])});
+  return xs.length===2&&ys.length===2?{w:Math.abs(xs[0]-xs[1]),h:Math.abs(ys[0]-ys[1]),x0:Math.min(xs[0],xs[1]),y0:Math.min(ys[0],ys[1])}:null;
+}
+function updBtns(){$("bNewB").classList.toggle("on",!!newMode);$("bDel").classList.toggle("on",!!delMode);$("bFull").textContent=full?"Vista normal":"Ver todo"}
+function newNumber(x){
+  if(!x){var pr=[],co=[];for(var i=10;i<=50;i++)(isPrime(i)?pr:co).push(i);
+    do{var L=Math.random()<0.45?pr:co;x=L[rnd(0,L.length-1)]}while(x===lastN)}
+  epoch++;n=x;lastN=x;vc=Math.min(n,12);vr=Math.min(n,8);full=false;newMode=true;delMode=false;
+  bands=[];drag=null;anim=null;demo=null;ghost=null;busy=false;guessed=false;checked=false;rep.innerHTML="";touch();
+  $("num").textContent=n;layout();updBtns();$("score").textContent=score.ok+" / "+score.tot;
+  say(1,"Forma rectángulos de <b>"+n+"</b> cuadritos. Arrastra el dedo de un clavo a otro para poner la goma. Después, coge una esquina de la goma y llévala a otro clavo para engancharla. Cuando creas que están todos, pulsa «He terminado».","info");
+}
+function layout(){
+  var ww=wrap.clientWidth||340;cell=(ww-2*PAD)/vc;W=ww;H=vr*cell+2*PAD;
+  var d=window.devicePixelRatio||1;cv.width=W*d;cv.height=H*d;cv.style.width=W+"px";cv.style.height=H+"px";wrap.style.height=H+"px";
+  ctx.setTransform(d,0,0,d,0,0);draw();
+}
+function ensureView(i,j){
+  if(full)return;var a=vc,b=vr;
+  if(i>vc-1.5&&vc<n)a=vc+1;if(j>vr-1.5&&vr<n)b=vr+1;
+  if(a!==vc||b!==vr){vc=a;vr=b;layout()}
+}
+function fitView(){if(full)return;var mi=0,mj=0;bands.forEach(function(b){b.pts.forEach(function(p){mi=Math.max(mi,p[0]);mj=Math.max(mj,p[1])})});var a=Math.min(n,Math.max(12,mi+2)),c=Math.min(n,Math.max(8,mj+2));if(a!==vc||c!==vr){vc=a;vr=c;layout()}}
+function rr(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
+function poly(P,color,t){
+  var b=Math.max(5,Math.min(14,cell*0.34))*(1-0.45*t);
+  function path(dx,dy){ctx.beginPath();P.forEach(function(p,i){i?ctx.lineTo(p.x+dx,p.y+dy):ctx.moveTo(p.x+dx,p.y+dy)});ctx.closePath()}
+  ctx.save();ctx.lineJoin="round";ctx.lineCap="round";
+  path(0,0);ctx.globalAlpha=.16;ctx.fillStyle=color;ctx.fill();ctx.globalAlpha=1;
+  ctx.shadowColor="rgba(0,0,0,.45)";ctx.shadowBlur=6;ctx.shadowOffsetY=4;
+  ctx.strokeStyle="rgba(0,0,0,.38)";ctx.lineWidth=b+2.5;ctx.stroke();ctx.shadowColor="transparent";
+  ctx.strokeStyle=color;ctx.lineWidth=b;ctx.stroke();
+  path(-b*0.14,-b*0.2);ctx.strokeStyle="rgba(255,255,255,.42)";ctx.lineWidth=Math.max(1.5,b*0.26);ctx.stroke();
+  ctx.restore();
+}
+function badge(b){
+  var P=polyPx(b.pts),cx=0,cy=0;P.forEach(function(p){cx+=p.x/P.length;cy+=p.y/P.length});
+  ctx.save();ctx.beginPath();ctx.arc(cx,cy,12,0,7);ctx.fillStyle=b.st?(b.st.ok?"#1f8a5b":"#c0392b"):"rgba(23,50,63,.88)";ctx.fill();
+  ctx.lineWidth=2.5;ctx.strokeStyle="#fff";ctx.stroke();ctx.fillStyle="#fff";
+  ctx.font="700 13px Fredoka,system-ui,sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";
+  ctx.fillText(b.st?(b.st.ok?"✓":"✗"):String(bands.indexOf(b)+1),cx,cy+1);ctx.restore();
+}
+function fl(d){
+  if(d.mode==="new")return[[d.ai,d.aj],[d.fi,d.aj],[d.fi,d.fj],[d.ai,d.fj]];
+  var P=d.pts.map(function(p){return[p[0],p[1]]});P[d.vi]=[d.fi,d.fj];return P;
+}
+function sn(d){
+  var s=snap(d.fi,d.fj);
+  if(d.mode==="new")return[[d.ai,d.aj],[s[0],d.aj],[s[0],s[1]],[d.ai,s[1]]];
+  var P=d.pts.map(function(p){return[p[0],p[1]]});P[d.vi]=s;return P;
+}
+function drawFinger(x,y){
+  var wd=Math.max(30,Math.min(46,cell*1.1));
+  ctx.save();ctx.translate(x,y);ctx.rotate(-0.4);
+  ctx.shadowColor="rgba(0,0,0,.35)";ctx.shadowBlur=10;ctx.shadowOffsetX=6;ctx.shadowOffsetY=8;
+  var g=ctx.createLinearGradient(-wd/2,0,wd/2,0);g.addColorStop(0,"#e6ab82");g.addColorStop(.5,"#f6cfae");g.addColorStop(1,"#dd9d74");
+  ctx.fillStyle=g;rr(-wd/2,-wd*0.1,wd,140,wd/2);ctx.fill();ctx.shadowColor="transparent";
+  ctx.fillStyle="rgba(255,244,236,.9)";ctx.strokeStyle="rgba(150,90,60,.45)";ctx.lineWidth=1.5;
+  ctx.beginPath();ctx.ellipse(0,wd*0.42,wd*0.27,wd*0.3,0,0,7);ctx.fill();ctx.stroke();
+  ctx.strokeStyle="rgba(150,90,60,.3)";[wd*1.5,wd*2.1].forEach(function(k){ctx.beginPath();ctx.moveTo(-wd*0.3,k);ctx.quadraticCurveTo(0,k+4,wd*0.3,k);ctx.stroke()});
+  ctx.restore();
+}
+function pill(txt,cx,top,bottom){
+  ctx.save();ctx.font="700 15px Fredoka,system-ui,sans-serif";var tw=ctx.measureText(txt).width+22;
+  var x=cl(cx,tw/2+4,W-tw/2-4),y=top-24<14?bottom+24:top-24;
+  ctx.fillStyle="rgba(23,50,63,.95)";rr(x-tw/2,y-14,tw,28,14);ctx.fill();ctx.lineWidth=2.5;ctx.strokeStyle="#9ad0f5";ctx.stroke();
+  ctx.fillStyle="#fff";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(txt,x,y+1);ctx.restore();
+}
+function draw(){
+  if(!n)return;ctx.clearRect(0,0,W,H);
+  var g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,"#d8a86a");g.addColorStop(1,"#c0904f");
+  ctx.fillStyle=g;rr(0,0,W,H,16);ctx.fill();
+  ctx.save();ctx.globalAlpha=.10;ctx.strokeStyle="#5a3513";ctx.lineWidth=1;
+  for(var k=4;k<H;k+=7){ctx.beginPath();ctx.moveTo(0,k);ctx.bezierCurveTo(W*.3,k+3,W*.7,k-3,W,k+1);ctx.stroke()}ctx.restore();
+  ctx.strokeStyle="rgba(70,40,10,.22)";ctx.lineWidth=1;ctx.beginPath();
+  for(var i=0;i<=vc;i++){ctx.moveTo(PAD+i*cell,PAD);ctx.lineTo(PAD+i*cell,PAD+vr*cell)}
+  for(var j=0;j<=vr;j++){ctx.moveTo(PAD,PAD+j*cell);ctx.lineTo(PAD+vc*cell,PAD+j*cell)}ctx.stroke();
+  bands.forEach(function(b){if(b.pend||(drag&&drag.band===b))return;poly(polyPx(b.pts),b.color,0);badge(b)});
+  if(anim)drawAnim();
+  if(drag){var o=drag.mode==="new"?px(drag.ai,drag.aj):px(drag.pts[drag.vi][0],drag.pts[drag.vi][1]),f=px(drag.fi,drag.fj);
+    poly(polyPx(fl(drag)),drag.band?drag.band.color:nextColor(),Math.min(1,Math.hypot(f.x-o.x,f.y-o.y)/(cell*8)))}
+  var pr=Math.max(2.2,Math.min(6,cell*0.16)),a,b2;
+  ctx.fillStyle="rgba(40,25,10,.65)";ctx.beginPath();
+  for(a=0;a<=vc;a++)for(b2=0;b2<=vr;b2++){ctx.moveTo(PAD+a*cell+pr+1,PAD+b2*cell);ctx.arc(PAD+a*cell,PAD+b2*cell,pr+1,0,7)}ctx.fill();
+  ctx.fillStyle="#d9dde2";ctx.beginPath();
+  for(a=0;a<=vc;a++)for(b2=0;b2<=vr;b2++){ctx.moveTo(PAD+a*cell+pr,PAD+b2*cell);ctx.arc(PAD+a*cell,PAD+b2*cell,pr,0,7)}ctx.fill();
+  ctx.strokeStyle="#fff";ctx.lineWidth=2;bands.forEach(function(b){if(b.pend||delMode||(drag&&drag.band===b))return;polyPx(b.pts).forEach(function(p){ctx.beginPath();ctx.arc(p.x,p.y,pr+3.5,0,7);ctx.stroke()})});
+  if(drag){
+    var S=sn(drag),dm=rectDims(S),sp=snap(drag.fi,drag.fj),rp=px(sp[0],sp[1]);
+    ctx.strokeStyle="#fff";ctx.lineWidth=3;ctx.beginPath();ctx.arc(rp.x,rp.y,pr+5,0,7);ctx.stroke();
+    if(dm&&dm.w&&dm.h){var tl=px(dm.x0,dm.y0),br=px(dm.x0+dm.w,dm.y0+dm.h);
+      pill(dm.h+(dm.h===1?" fila":" filas")+" × "+dm.w+(dm.w===1?" columna":" columnas"),(tl.x+br.x)/2,tl.y,br.y)}
+  }
+  var fg=drag?px(drag.fi,drag.fj):(ghost?px(ghost.i,ghost.j):null);if(fg)drawFinger(fg.x,fg.y);
+}
+function drawAnim(){
+  var t=cl((performance.now()-anim.t0)/320,0,1),e=1-Math.pow(1-t,2)*Math.cos(t*9);
+  poly(anim.from.map(function(p,i){return{x:p.x+(anim.to[i].x-p.x)*e,y:p.y+(anim.to[i].y-p.y)*e}}),anim.color,1-t);
+}
+function settle(from,b){anim={from:polyPx(from),to:polyPx(b.pts),t0:performance.now(),color:b.color,band:b};requestAnimationFrame(stepAnim)}
+function stepAnim(now){if(!anim)return;if(now-anim.t0>=320){finishAnim();return}draw();requestAnimationFrame(stepAnim)}
+function finishAnim(){if(!anim)return;if(anim.band){anim.band.pend=false;anim.band.pts=simp(anim.band.pts)}anim=null;draw()}
+
+function cr(a,b,c){return (b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0])}
+function segX(a,b,c,d){return cr(a,b,c)*cr(a,b,d)<0&&cr(c,d,a)*cr(c,d,b)<0}
+function validQuad(P){for(var i=0;i<4;i++)if(cr(P[i],P[(i+1)%4],P[(i+2)%4])===0)return false;return !segX(P[0],P[1],P[2],P[3])&&!segX(P[1],P[2],P[3],P[0])}
+function quadName(P){function par(a,b,c,d){return (b[0]-a[0])*(d[1]-c[1])-(b[1]-a[1])*(d[0]-c[0])===0}var x=par(P[0],P[1],P[2],P[3]),y=par(P[1],P[2],P[3],P[0]);return x&&y?"paralelogramo (romboide)":x||y?"trapecio":"cuadrilátero irregular"}
+function pxy(e){var r=cv.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}}
+function lat(q){return{i:cl((q.x-PAD)/cell,0,n),j:cl((q.y-PAD)/cell,0,n)}}
+function segDist(p,a,b){var dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy,t=l?cl(((p.x-a.x)*dx+(p.y-a.y)*dy)/l,0,1):0;return Math.hypot(p.x-a.x-t*dx,p.y-a.y-t*dy)}
+function hit(q){
+  var R=Math.max(18,cell*0.6),best=null,bd=1e9;
+  for(var k=bands.length-1;k>=0;k--){var P=polyPx(bands[k].pts);for(var v=0;v<P.length;v++){var dd=Math.hypot(P[v].x-q.x,P[v].y-q.y);if(dd<R&&dd<bd){bd=dd;best={band:bands[k],vi:v,pts:bands[k].pts.map(function(p){return[p[0],p[1]]})}}}}
+  return best;
+}
+function inside(q,P){var c=false;for(var i=0,j=P.length-1;i<P.length;j=i++)if((P[i].y>q.y)!==(P[j].y>q.y)&&q.x<(P[j].x-P[i].x)*(q.y-P[i].y)/(P[j].y-P[i].y)+P[i].x)c=!c;return c}
+function hitDel(q){
+  for(var k=bands.length-1;k>=0;k--){var P=polyPx(bands[k].pts);if(inside(q,P))return bands[k];
+    for(var v=0;v<P.length;v++)if(segDist(q,P[v],P[(v+1)%P.length])<16)return bands[k]}
+  return null;
+}
+function clearCheck(){bands.forEach(function(b){b.st=null});rep.innerHTML="";checked=false}
+cv.addEventListener("pointerdown",function(e){
+  if(busy)return;e.preventDefault();finishAnim();touch();
+  var q=pxy(e),L=lat(q);
+  if(delMode){var b=hitDel(q);
+    if(b){bands.splice(bands.indexOf(b),1);clearCheck();fitView();say(1,"Goma quitada. Toca otra si quieres quitar más, o pulsa «Borrar goma» para terminar.","info")}
+    else say(1,"Toca justo sobre la goma que quieras quitar.","warn");
+    draw();return}
+  if(newMode){var s=snap(L.i,L.j);drag={mode:"new",ai:s[0],aj:s[1],fi:L.i,fj:L.j}}
+  else{var h=hit(q,L);if(!h){say(1,"Para estirar la goma, coge una de sus esquinas (los círculos blancos). Para otra goma, pulsa «Nueva goma».","info");return}
+    drag={mode:"vertex",band:h.band,pts:h.pts,vi:h.vi,fi:L.i,fj:L.j}}
+  drag.ix=q.x;drag.iy=q.y;drag.moved=false;lastE=e;
+  try{cv.setPointerCapture(e.pointerId)}catch(_){}
+  clearInterval(tick);tick=setInterval(function(){
+    if(!drag)return;ensureView(drag.fi,drag.fj);if(lastE){var q2=pxy(lastE),L2=lat(q2);drag.fi=L2.i;drag.fj=L2.j;if(lastE.clientY>innerHeight-70)scrollBy(0,12);draw()}
+  },120);
+  draw();
+});
+cv.addEventListener("pointermove",function(e){
+  if(!drag)return;lastE=e;var q=pxy(e),L=lat(q);drag.fi=L.i;drag.fj=L.j;
+  if(Math.hypot(q.x-drag.ix,q.y-drag.iy)>5)drag.moved=true;ensureView(L.i,L.j);draw();
+});
+function end(){
+  if(!drag)return;clearInterval(tick);touch();
+  var d=drag,from=fl(d),s=snap(d.fi,d.fj);drag=null;
+  if(!d.moved&&d.mode!=="new"){draw();return}
+  if(d.mode==="new"){
+    if(s[0]===d.ai||s[1]===d.aj){anim={from:polyPx(from),to:polyPx([[d.ai,d.aj],[d.ai,d.aj],[d.ai,d.aj],[d.ai,d.aj]]),t0:performance.now(),color:nextColor(),band:null};
+      requestAnimationFrame(stepAnim);say(1,"Estira la goma hasta un clavo que no esté en la misma línea que el primero.","info");return}
+    var b={pts:[[d.ai,d.aj],[s[0],d.aj],[s[0],s[1]],[d.ai,s[1]]],color:nextColor(),pend:true,st:null};
+    bands.push(b);clearCheck();newMode=false;updBtns();fitView();settle(from,b);
+    if(bands.length===1)say(1,"Goma colocada. Para estirarla, coge una de sus esquinas (círculos blancos) y llévala a otro clavo. Para otra goma, pulsa «Nueva goma».","info");
+  }else{
+    var np=d.pts.map(function(p){return[p[0],p[1]]});np[d.vi]=s;
+    var dup=np.some(function(p,k){return k!==d.vi&&p[0]===s[0]&&p[1]===s[1]});
+    if(dup||!validQuad(np)){np=d.pts;say(1,dup?"Ahí ya hay otra esquina de la goma. Elige otro clavo.":"Con ese clavo la goma se cruzaría o se quedaría aplastada. Prueba con otro.","warn")}
+    d.band.pts=np;d.band.pend=true;if(np!==d.pts)clearCheck();fitView();settle(from,d.band);
+  }
+}
+cv.addEventListener("pointerup",end);cv.addEventListener("pointercancel",end);
+$("bNewB").onclick=function(){if(busy)return;newMode=!newMode;delMode=false;updBtns();say(1,newMode?"Arrastra el dedo de un clavo a otro para poner la goma nueva.":"Vale. Coge una esquina de una goma para estirarla.","info")};
+$("bDel").onclick=function(){if(busy)return;delMode=!delMode;if(delMode)newMode=false;updBtns();say(1,delMode?"Toca la goma que quieras quitar.":"Listo. Ya no estás borrando.","info")};
+$("bFull").onclick=function(){if(busy)return;full=!full;if(full){vc=n;vr=n}else{vc=Math.min(n,12);vr=Math.min(n,8);fitView()}layout();updBtns()};
+function evalBand(b,seen){
+  var P=simp(b.pts),d=rectDims(b.pts),s2=0,i;
+  for(i=0;i<P.length;i++){var p=P[i],q=P[(i+1)%P.length];s2+=p[0]*q[1]-q[0]*p[1]}
+  if(d){var a=Math.min(d.w,d.h),c=Math.max(d.w,d.h);
+    if(d.w*d.h!==n)return{ok:false,txt:"Es un rectángulo de "+d.h+" filas × "+d.w+" columnas y encierra "+d.w*d.h+" cuadritos. Necesitábamos "+n+"."};
+    var key=a+"x"+c;if(seen[key])return{ok:false,txt:"Repetida: es el mismo rectángulo que la goma "+seen[key]+" ("+a+" × "+c+"). Girado no cuenta como otro."};
+    seen[key]=bands.indexOf(b)+1;return{ok:true,txt:a+" × "+c+" = "+n+". ¡Bien hecho!"};
+  }
+  if(P.length<3||s2===0)return{ok:false,txt:"La goma está aplastada: no encierra nada."};
+  return{ok:false,txt:"No es un rectángulo: es un "+(P.length===4?quadName(P):"figura de "+P.length+" esquinas")+" (encierra unos "+String(Math.abs(s2)/2).replace(".",",")+" cuadritos)."};
+}
+function renderReport(miss){
+  rep.innerHTML="";
+  bands.forEach(function(b,i){if(!b.st)return;var li=document.createElement("li");li.className=b.st.ok?"good":"bad";
+    li.innerHTML='<span class="dot" style="--c:'+b.color+'">'+(i+1)+'</span><span>'+(b.st.demo?"<b>Hecha por mí:</b> ":"<b>Goma "+(i+1)+":</b> ")+(b.st.ok?"✓ ":"✗ ")+b.st.txt+'</span>';rep.appendChild(li)});
+  if(miss&&miss.length){var l=document.createElement("li");l.className="bad";l.innerHTML="<span>Te faltaban: <b>"+miss.map(function(p){return p[0]+" × "+p[1]}).join(", ")+"</b></span>";rep.appendChild(l)}
+}
+$("bDone").onclick=function(){
+  if(busy)return;touch();finishAnim();newMode=false;delMode=false;updBtns();
+  if(!bands.length){say(1,"Todavía no has puesto ninguna goma. Pulsa «Nueva goma» y estírala entre dos clavos.","info");return}
+  var seen={},good=0;bands.forEach(function(b){b.st=evalBand(b,seen);if(b.st.ok)good++});
+  var miss=pairs(n).filter(function(p){return !seen[p[0]+"x"+p[1]]}),bad=bands.length-good;
+  checked=true;renderReport(miss);draw();
+  if(!miss.length){say(1,"¡No te falta ninguno!"+(bad?" (Las gomas con ✗ no cuentan.) ":" ")+(isPrime(n)?"<b>"+n+"</b> solo se puede formar como 1 × "+n+": es un número <b>primo</b>.":"<b>"+n+"</b> se puede formar de "+pairs(n).length+" maneras ("+listAll()+"): no es primo."),bad?"warn":"ok");return}
+  busy=true;var tok=epoch;
+  say(1,"Has acertado <b>"+good+"</b>"+(bad?" y <b>"+bad+"</b> están mal (míralas abajo)":"")+". Te "+(miss.length===1?"falta <b>1</b> rectángulo":"faltan <b>"+miss.length+"</b> rectángulos")+". Mira cómo los hago yo, despacio.","warn");
+  setTimeout(function(){if(tok===epoch)startDemo(miss)},2300);
+};
+function startDemo(miss){demo={q:miss.map(function(p){return{a:p[0],b:p[1]}}),i:0,s:"init",t0:performance.now(),fi:1,fj:vr+1.5};requestAnimationFrame(demoTick)}
+function demoTick(now){
+  if(!demo)return;var it=demo.q[demo.i];if(!it){endDemo();return}
+  var el=now-demo.t0,k;
+  if(demo.s==="init"){
+    var a=Math.min(n,Math.max(vc,it.b+2)),b=Math.min(n,Math.max(vr,it.a+2));if(a!==vc||b!==vr){vc=a;vr=b;layout()}
+    demo.s="move";demo.t0=now;demo.si=demo.fi;demo.sj=Math.min(demo.fj,vr+1.5);el=0;
+  }
+  if(demo.s==="move"){k=ez(Math.min(1,el/1000));demo.fi=demo.si*(1-k);demo.fj=demo.sj*(1-k);ghost={i:demo.fi,j:demo.fj};
+    if(el>=1000){demo.s="press";demo.t0=now;say(1,"Faltaba el rectángulo <b>"+it.a+" × "+it.b+"</b>: clavo a clavo, así.","info")}}
+  else if(demo.s==="press"){drag={mode:"new",ai:0,aj:0,fi:0,fj:0};if(el>=450){demo.s="pull";demo.t0=now}}
+  else if(demo.s==="pull"){
+    var D=1800+it.b*45;k=ez(Math.min(1,el/D));demo.fi=it.b*k;demo.fj=it.a*k;drag={mode:"new",ai:0,aj:0,fi:demo.fi,fj:demo.fj};
+    if(el>=D){var from=fl(drag);drag=null;ghost={i:it.b,j:it.a};
+      var bd={pts:[[0,0],[it.b,0],[it.b,it.a],[0,it.a]],color:nextColor(),pend:true,st:{ok:true,demo:true,txt:it.a+" × "+it.b+" = "+n}};
+      bands.push(bd);settle(from,bd);demo.s="rel";demo.t0=now}}
+  else if(demo.s==="rel"){if(el>=1200){demo.i++;demo.s="init";demo.t0=now;demo.fi=it.b;demo.fj=it.a}}
+  draw();requestAnimationFrame(demoTick);
+}
+function endDemo(){
+  demo=null;ghost=null;drag=null;busy=false;finishAnim();fitView();renderReport();draw();
+  say(1,"Ya están todos. "+(isPrime(n)?"":"<b>"+n+"</b> tiene "+pairs(n).length+" rectángulos distintos ("+listAll()+"), por eso no es primo. ")+"¿Qué crees tú del número?","ok");
+}
+function decide(g){
+  if(busy)return;touch();var t=isPrime(n);
+  if(!guessed){guessed=true;score.tot++;if(g===t)score.ok++;$("score").textContent=score.ok+" / "+score.tot}
+  if(g===t)say(1,t?"¡Correcto! <b>"+n+" es primo</b>: el único rectángulo posible es 1 × "+n+". 🎉":"¡Correcto! <b>"+n+" no es primo</b>: se puede formar así: "+listAll()+". 🎉","ok");
+  else say(1,t?"No exactamente: <b>"+n+" es primo</b>. Solo se puede formar el rectángulo 1 × "+n+".":"No exactamente: <b>"+n+" no es primo</b>. Se puede formar así: "+listAll()+".","warn");
+}
+$("bPrimo").onclick=function(){decide(true)};$("bComp").onclick=function(){decide(false)};
+$("bNew").onclick=function(){newNumber()};
+$("bGo").onclick=function(){var v=parseInt($("pick").value,10);if(v>=10&&v<=50)newNumber(v);else say(1,"Escribe un número entre 10 y 50.","warn")};
+setInterval(function(){
+  if(cur!=="g1"||busy||drag||nudged||checked||Date.now()-lastAct<35000)return;nudged=true;
+  if(!bands.length)say(1,"¿Atascado? Estira una goma entre dos clavos para empezar.","info");
+  else if(isPrime(n))say(1,"Llevas un rato probando… <b>no insistas</b>: con "+n+" cuadritos solo cabe un rectángulo, el 1 × "+n+". Pulsa «He terminado» y lo comprobamos. 🔒","warn");
+  else say(1,"Cuando creas que ya están todos, pulsa «He terminado»: te digo cuáles faltan y te los enseño.","info");
+},1000);
+var rt;addEventListener("resize",function(){clearTimeout(rt);rt=setTimeout(function(){if(cur==="g1")layout()},150)});
+
+/* ================= 2 · CRIBA ================= */
+var PRM=[2,3,5,7],cx,cs,chint;
+function cInit(){cx={};cs=0;chint=false;cDraw();say(2,"Vamos a buscar los primos menores que 100. Empieza por el <b>1</b>: tócalo. No es primo, porque solo tiene un divisor (él mismo).","info")}
+function cDraw(){
+  var h="";for(var k=1;k<=100;k++){var c="";
+    if(cx[k])c="x";else if(cs>=5&&k>1)c="pr";
+    else if(cs>0&&cs<5&&k===PRM[cs-1])c="cur";
+    else if(chint&&cs>0&&cs<5&&k%PRM[cs-1]===0&&k>PRM[cs-1])c="hint";
+    else if(chint&&cs===0&&k===1)c="hint";
+    h+='<button data-k="'+k+'" class="'+c+'">'+k+'</button>'}
+  $("cb").innerHTML=h;
+}
+$("cb").onclick=function(e){
+  var t=e.target.closest("button");if(!t||cs>=5)return;var k=+t.getAttribute("data-k");
+  function bad(m){say(2,m,"warn");t.classList.add("shake")}
+  if(cs===0){if(k===1){cx[1]=1;cs=1;say(2,"El 1 queda tachado. Ahora el 2 es el primer primo: <b>tacha todos los múltiplos de 2</b> (4, 6, 8…), pero deja el 2.","ok")}else bad("Primero el <b>1</b>: no es primo porque solo tiene un divisor.");cDraw();return}
+  var p=PRM[cs-1];
+  if(k===p)bad("El "+p+" no se tacha: es primo y se queda.");
+  else if(cx[k]){}
+  else if(k%p!==0)bad("El "+k+" no es múltiplo de "+p+". Prueba con otro.");
+  else{cx[k]=1;var all=true;for(var m=2*p;m<=100;m+=p)if(!cx[m])all=false;
+    if(all){cs++;if(cs<5)say(2,"¡Todos los múltiplos de "+p+" tachados! El siguiente número sin tachar es el <b>"+PRM[cs-1]+"</b>: es primo. Ahora <b>tacha sus múltiplos</b>.","ok");else cEnd()}
+    else say(2,"Bien. Sigue con los múltiplos de <b>"+p+"</b>.","info")}
+  cDraw();
+};
+function cEnd(){
+  var L=[];for(var k=2;k<=100;k++)if(!cx[k])L.push(k);
+  say(2,"¡Criba terminada! No hace falta seguir con el 11, porque 11 × 11 = 121 ya pasa de 100. Los números que quedan sin tachar son los <b>"+L.length+" primos menores que 100</b>:<br><b>"+L.join(", ")+"</b>.<br>Son primos porque no se tacharon: ningún otro número los divide, así que solo tienen <b>dos divisores</b>: ellos mismos y el 1. Y recuerda: el <b>1 no es primo</b>, porque solo tiene un divisor.","ok");
+}
+$("cHint").onclick=function(){chint=!chint;cDraw()};$("cRes").onclick=cInit;
+
+/* ================= 3 · ÁRBOL ================= */
+var T,tsel,tid,tseq,tok=false,hist3=[],hist4=[];
+function pickNum(h){var c=[],p=[];for(var v=10;v<=99;v++)(isPrime(v)?p:c).push(v);var L=Math.random()<0.08?p:c,x,t=0;do{x=L[rnd(0,L.length-1)];t++}while(h.indexOf(x)>=0&&t<80);h.push(x);if(h.length>30)h.shift();return x}
+function mk(v){return{id:tid++,v:v,k:null,st:null,seq:0,fin:false}}
+function find(nd,id){if(nd.id===id)return nd;if(nd.k)for(var i=0;i<2;i++){var r=find(nd.k[i],id);if(r)return r}return null}
+function fmtEq(v,a){
+  var c={},ex=[],h='<b>'+v+' = '+a.map(function(p){return'<span class="chp">'+p+'</span>'}).join(" × ")+'</b>';
+  a.forEach(function(p){c[p]=(c[p]||0)+1});
+  Object.keys(c).forEach(function(p){if(c[p]>1)ex.push(new Array(c[p]+1).join(p+" × ").slice(0,-3)+" = "+p+"<sup>"+c[p]+"</sup>")});
+  if(ex.length)h+='<br>Los factores que se repiten se pueden escribir como potencias: '+ex.join("; ")+'.<br><b>'+v+' = '+fmtF(a)+'</b>';
+  return h;
+}
+function tNew(v){
+  tid=0;tseq=0;tok=false;T=mk(v||pickNum(hist3));tsel=null;$("trep").innerHTML="";$("tpanel").hidden=true;tDraw();tSteps();
+  say(3,"Toca un número para romperlo en dos factores (por ejemplo, 12 = 3 × 4). Debajo del árbol verás las igualdades. Sigue hasta que todo sean primos y pulsa «Comprobar».","info");
+}
+function tHtml(nd){return'<div class="t"><button class="nd'+(nd.fin?" fin":"")+(nd.st&&!nd.st.ok?" bad":"")+(nd===tsel?" sel":"")+'" data-id="'+nd.id+'">'+nd.v+'</button>'+(nd.k?'<div class="kids">'+nd.k.map(tHtml).join("")+"</div>":"")+"</div>"}
+function tDraw(){$("tree").innerHTML=tHtml(T);tLines()}
+function tLines(){
+  var tin=$("tin"),svg=$("tsvg"),tr=tin.getBoundingClientRect(),h="";
+  svg.setAttribute("width",tin.scrollWidth);svg.setAttribute("height",tin.offsetHeight);
+  (function w(nd){if(!nd.k)return;var a=tin.querySelector('[data-id="'+nd.id+'"]').getBoundingClientRect();
+    nd.k.forEach(function(c){var b=tin.querySelector('[data-id="'+c.id+'"]').getBoundingClientRect();
+      h+='<line x1="'+(a.left+a.width/2-tr.left)+'" y1="'+(a.bottom-tr.top)+'" x2="'+(b.left+b.width/2-tr.left)+'" y2="'+(b.top-tr.top)+'" style="stroke:'+(tok?"var(--acc)":"var(--mut)")+'" stroke-width="'+(tok?4:3)+'" stroke-linecap="round"/>';w(c)})})(T);
+  svg.innerHTML=h;
+}
+function tExpr(nd,mx,hs){if(nd.k&&nd.seq<=mx)return tExpr(nd.k[0],mx,hs).concat(tExpr(nd.k[1],mx,hs));return[{v:nd.v,hi:hs.indexOf(nd.id)>=0}]}
+function tSteps(){
+  var ns=[];(function w(nd){if(nd.k){ns.push(nd);w(nd.k[0]);w(nd.k[1])}})(T);
+  ns.sort(function(a,b){return a.seq-b.seq});
+  var u=$("tsteps");u.innerHTML="";$("tstl").hidden=!ns.length;
+  ns.forEach(function(nd){var ex=tExpr(T,nd.seq,[nd.k[0].id,nd.k[1].id]),li=document.createElement("li");
+    li.setAttribute("data-prod",ex.reduce(function(a,e){return a*e.v},1));
+    li.innerHTML="<span><b>"+T.v+"</b> = "+ex.map(function(e){return e.hi?'<b style="color:var(--info)">'+e.v+"</b>":e.v}).join(" × ")+' <small style="color:var(--mut)">← porque '+nd.v+" = "+nd.k[0].v+" × "+nd.k[1].v+"</small></span>";u.appendChild(li)});
+}
+function tClear(nd){nd.st=null;nd.fin=false;if(nd.k)nd.k.forEach(tClear)}
+function tReset(){tClear(T);tok=false;$("trep").innerHTML=""}
+$("tree").onclick=function(e){
+  var t=e.target.closest(".nd");if(!t)return;tsel=find(T,+t.getAttribute("data-id"));
+  var pr=!tsel.k&&isPrime(tsel.v);
+  $("tpanel").hidden=false;var br=!tsel.k&&!pr;
+  ["ta","tb","tBreak"].forEach(function(i){$(i).hidden=!br});$("tUndo").hidden=!tsel.k;
+  $("tlab").innerHTML=pr?"<b>"+tsel.v+"</b> es primo: solo es 1 × "+tsel.v+", así que <b>no se puede romper más</b>.":br?"Rompe <b>"+tsel.v+"</b> en:":"<b>"+tsel.v+"</b> ya está roto.";
+  if(pr)say(3,"El <b>"+tsel.v+"</b> es un número primo: no se puede romper en dos factores. ¡Ese ya está listo!","info");
+  $("ta").value="";$("tb").value="";tDraw();
+};
+$("tBreak").onclick=function(){
+  var a=parseInt($("ta").value,10),b=parseInt($("tb").value,10);
+  if(!(a>=1&&b>=1)){say(3,"Escribe dos números enteros, como 3 × 4.","warn");return}
+  if(a===1||b===1){say(3,"Romper con un 1 no sirve: "+tsel.v+" = 1 × "+tsel.v+" no avanza. Busca dos factores mayores que 1.","warn");return}
+  if(a*b!==tsel.v){say(3,"<b>"+a+" × "+b+" = "+a*b+"</b>, y no "+tsel.v+". Esos números multiplicados no forman el "+tsel.v+(tsel===T?" (el número inicial)":"")+". Prueba con otros.","warn");return}
+  tsel.k=[mk(a),mk(b)];tsel.seq=++tseq;tReset();tsel=null;$("tpanel").hidden=true;tDraw();tSteps();
+  say(3,"Roto. Mira la igualdad que ha salido debajo. Sigue rompiendo los que no sean primos, o pulsa «Comprobar».","info");
+};
+$("tUndo").onclick=function(){tsel.k=null;tReset();tsel=null;$("tpanel").hidden=true;tDraw();tSteps()};
+function tChk(nd,iss,lv){
+  nd.st={ok:true};nd.fin=false;
+  if(nd.k){var a=nd.k[0],b=nd.k[1];if(a.v*b.v!==nd.v){nd.st={ok:false};iss.push("<b>"+a.v+" × "+b.v+" = "+a.v*b.v+"</b>, no "+nd.v+".")}tChk(a,iss,lv);tChk(b,iss,lv)}
+  else if(nd.v===1){nd.st={ok:false};iss.push("El <b>1</b> no sirve como factor: no es primo.")}
+  else if(!isPrime(nd.v)){nd.st={ok:false};iss.push("<b>"+nd.v+"</b> todavía no es primo: se puede romper más.")}
+  else{lv.push(nd.v);nd.fin=true}
+}
+$("tCheck").onclick=function(){
+  var iss=[],lv=[];tChk(T,iss,lv);tsel=null;$("tpanel").hidden=true;tok=!iss.length;tDraw();tSteps();
+  Array.prototype.forEach.call($("tsteps").children,function(li){var ok=+li.getAttribute("data-prod")===T.v;li.className=ok?"good":"bad";li.insertAdjacentHTML("afterbegin","<span>"+(ok?"✓":"✗")+"</span>")});
+  var u=$("trep");u.innerHTML="";
+  if(!iss.length){lv.sort(function(x,y){return x-y});
+    say(3,"¡Perfecto! "+(T.k?fmtEq(T.v,lv)+"<br>Los factores primos del final (los morados) multiplicados dan el número inicial.":"<b>"+T.v+"</b> ya es primo: no se puede romper más."),"ok")}
+  else{say(3,"Hay <b>"+iss.length+"</b> cosa"+(iss.length>1?"s":"")+" que revisar (en rojo). Los primos a los que has llegado están en morado.","warn");
+    iss.forEach(function(t){var li=document.createElement("li");li.className="bad";li.innerHTML="<span>✗ "+t+"</span>";u.appendChild(li)})}
+};
+$("tNew").onclick=function(){tNew()};
+addEventListener("resize",function(){if(cur==="g3")tLines()});
+
+/* ================= 4 · RAYA ================= */
+var R4,PRL=[2,3,5,7,11,13,17,19,23,29,31];
+function pickRaya(){
+  var c=[];for(var v=40;v<=600;v++){var x=v,o=0;PRL.forEach(function(p){while(x%p===0){x/=p;o++}});if(x===1&&o>=3)c.push(v)}
+  var t=0,v2;do{v2=c[rnd(0,c.length-1)];t++}while(hist4.indexOf(v2)>=0&&t<80);hist4.push(v2);if(hist4.length>30)hist4.shift();return v2;
+}
+function rCur(){return R4.st.length?R4.st[R4.st.length-1].q:R4.n}
+function whyNot(c,p){
+  var d=c%10,ds=String(c).split("").map(Number),s=ds.reduce(function(a,b){return a+b},0),h="El <b>"+c+"</b> no es divisible entre "+p+". ";
+  if(p===2)return h+"<b>Regla del 2:</b> un número es divisible entre 2 si acaba en cifra par (0, 2, 4, 6 u 8). El "+c+" acaba en "+d+".";
+  if(p===3)return h+"<b>Regla del 3:</b> un número es divisible entre 3 si la suma de sus cifras es múltiplo de 3. "+ds.join(" + ")+" = "+s+", y "+s+" no es múltiplo de 3.";
+  if(p===5)return h+"<b>Regla del 5:</b> un número es divisible entre 5 si acaba en 0 o en 5. El "+c+" acaba en "+d+".";
+  if(p===7){var q7=Math.floor(c/10);return h+"<b>Regla del 7:</b> quita la última cifra, dóblala y réstala al resto del número. "+q7+" − 2 × "+d+" = "+(q7-2*d)+", y "+(q7-2*d)+" no es múltiplo de 7."}
+  if(p===11){var alt=0;ds.slice().reverse().forEach(function(x,i){alt+=i%2?-x:x});return h+"<b>Regla del 11:</b> suma y resta las cifras alternando, empezando por la última (+, −, +…). Si da 0 o un múltiplo de 11, es divisible. Aquí da "+alt+", que no lo es."}
+  return h+"Con el "+p+" no hay una regla sencilla, pero al dividir sobra algo: "+c+" = "+p+" × "+Math.floor(c/p)+" + "+(c%p)+".";
+}
+function rNew(v){
+  v=v||pickRaya();R4={n:v,st:[],done:false};$("rfin").hidden=true;
+  $("rchips").innerHTML=PRL.map(function(p){return'<button class="chip" data-p="'+p+'">'+p+"</button>"}).join("");
+  rDraw();say(4,"Descompón <b>"+v+"</b>: toca el primo por el que quieras dividir y yo hago la cuenta. Hay que llegar al 1. Si el primo no sirve, te explico por qué.","info");
+}
+function rDraw(){
+  var h="";
+  for(var r=0;r<=R4.st.length;r++){var s=R4.st[r];
+    h+='<span class="l">'+(r===0?R4.n:R4.st[r-1].q)+'</span><span class="r'+(R4.done?" fin":"")+'">'+(s?s.p:"")+"</span>"}
+  $("lad").innerHTML=h;
+}
+$("rchips").onclick=function(e){
+  var b=e.target.closest("[data-p]");if(!b)return;var p=+b.getAttribute("data-p"),c=rCur();
+  R4.done=false;$("rfin").hidden=true;
+  if(c===1){say(4,"Ya has llegado al 1. Pulsa «Terminado».","info");return}
+  if(c%p!==0){say(4,whyNot(c,p),"warn");return}
+  R4.st.push({p:p,q:c/p});rDraw();
+  say(4,c+" ÷ "+p+" = "+c/p+(c/p===1?". ¡Has llegado al 1! Pulsa «Terminado».":". Sigue dividiendo."),"info");
+};
+$("rUndo").onclick=function(){R4.st.pop();R4.done=false;$("rfin").hidden=true;rDraw()};
+$("rDone").onclick=function(){
+  var c=rCur();
+  if(!R4.st.length){say(4,"Todavía no has dividido nada. Toca un primo que divida a "+R4.n+".","info");return}
+  if(c!==1){say(4,"Todavía no has terminado: te queda el <b>"+c+"</b>"+(isPrime(c)?", que es primo, pero hay que dividirlo entre sí mismo para llegar al 1.":", y se puede seguir dividiendo entre algún primo."),"warn");return}
+  var f=R4.st.map(function(s){return s.p}).sort(function(a,b){return a-b});
+  R4.done=true;rDraw();$("rfin").hidden=false;$("rfin").innerHTML=fmtEq(R4.n,f);
+  say(4,"¡Muy bien! Los primos de la columna de la derecha son los factores de "+R4.n+".","ok");
+};
+$("rNew").onclick=function(){rNew()};
+
+/* ================= 5 · ENCUENTRA LOS PRIMOS ================= */
+var Q={mode:0,score:0,lvl:1,qn:0,okc:0,res:[],iv:null,over:true,t0:0,lock:false,ans:0,x:0,tmax:10,pset:[],sel:[]};
+var PR=[2,3,5,7,11,13,17,19,23,29,31,37,41,43,47,53,59,61,67,71,73,79,83,89,97];
+function qTime(){return Q.mode===0?Math.max(4,10-(Q.lvl-1)):Math.max(8,20-2*(Q.lvl-1))}
+function fm(x){return String(x).replace(".",",")}
+function qHud(){$("qs").textContent="Puntos: "+Q.score+" · Nivel "+Q.lvl;var d="";for(var i=0;i<5;i++)d+=Q.res[i]===undefined?"○":(Q.res[i]===1?"🟢":Q.res[i]>0?"🟡":"🔴");$("ql").textContent=d+" "+qTime()+" s"}
+function qBtn(t){$("qbox").innerHTML='<div class="row"><button class="b main" id="qgo" style="min-height:60px;font-size:20px">'+t+"</button></div>";$("qgo").onclick=qStart}
+function qInit(){
+  clearInterval(Q.iv);Q.over=true;Q.lock=false;Q.score=0;Q.lvl=1;Q.qn=0;Q.okc=0;Q.res=[];qHud();$("qbar").style.width="100%";qBtn("¡Empezar!");
+  say(5,"Cada nivel tiene <b>5 retos</b>. Para pasar al siguiente tienes que sumar al menos <b>4 puntos</b> (un acierto vale 1; si en «Elige el primo» encuentras solo algunos, vale ½). Empiezas con <b>"+qTime()+" segundos</b> por reto y en cada nivel el tiempo baja.","info");
+}
+function qStart(){Q.over=false;qNext()}
+function qm(m){Q.mode=m;$("qm0").classList.toggle("on",m===0);$("qm1").classList.toggle("on",m===1);qInit()}
+$("qm0").onclick=function(){qm(0)};$("qm1").onclick=function(){qm(1)};
+function why(x){if(x===1)return"El 1 no es primo: solo tiene un divisor.";if(isPrime(x))return x+" es primo: solo se divide entre 1 y "+x+".";for(var d=2;d<x;d++)if(x%d===0)return x+" no es primo: "+d+" × "+x/d+" = "+x+"."}
+function qNext(){
+  if(cur!=="g5")return;clearInterval(Q.iv);Q.lock=false;var h;Q.tmax=qTime();Q.sel=[];
+  if(Q.mode===0){var x=Math.random()<.5?PR[rnd(0,24)]:(Math.random()<.1?1:0);
+    if(x===0){do{x=rnd(4,99)}while(isPrime(x))}Q.ans=isPrime(x);Q.x=x;
+    h='<div class="big">'+x+'</div><div class="opts"><button data-a="1">Sí, es primo</button><button data-a="0">No es primo</button></div>'}
+  else{var k=rnd(1,3),P=[];while(P.length<k){var pp=PR[rnd(0,24)];if(P.indexOf(pp)<0)P.push(pp)}
+    var o=P.slice();while(o.length<6){var c=Math.random()<.08?1:rnd(4,99);if((c===1||!isPrime(c))&&o.indexOf(c)<0)o.push(c)}
+    o.sort(function(){return Math.random()-.5});Q.pset=P;
+    h='<p class="q" style="text-align:center;margin:8px 0">Toca los primos (hay <b>'+k+'</b>)</p><div class="opts">'+o.map(function(v){return'<button data-a="'+v+'">'+v+"</button>"}).join("")+'</div><div class="row"><button class="b main" id="qchk" style="min-height:56px;font-size:19px">Comprobar</button></div>'}
+  $("qbox").innerHTML=h;Q.t0=Date.now();qHud();
+  Q.iv=setInterval(function(){var el=Date.now()-Q.t0;$("qbar").style.width=Math.max(0,100-el/(Q.tmax*10))+"%";
+    if(el>=Q.tmax*1000){clearInterval(Q.iv);if(Q.mode===0)qEnd(0,why(Q.x),true);else qEval(true)}},50);
+}
+$("qbox").onclick=function(e){
+  if(Q.over||Q.lock)return;
+  if(e.target.closest("#qchk")){qEval(false);return}
+  var b=e.target.closest("[data-a]");if(!b)return;var a=b.getAttribute("data-a");
+  if(Q.mode===0){var ok=(a==="1")===Q.ans;qEnd(ok?1:0,why(Q.x),false);return}
+  var v=+a,i=Q.sel.indexOf(v);if(i<0)Q.sel.push(v);else Q.sel.splice(i,1);b.classList.toggle("sel");
+};
+function qEval(to){
+  var P=Q.pset,ok=Q.sel.filter(function(v){return P.indexOf(v)>=0}),bad=Q.sel.filter(function(v){return P.indexOf(v)<0}),miss=P.filter(function(v){return Q.sel.indexOf(v)<0});
+  var f=!bad.length&&!miss.length?1:(ok.length>bad.length?0.5:0),det="Los primos eran: <b>"+P.slice().sort(function(a,b){return a-b}).join(", ")+"</b>. ";
+  if(bad.length)det+="Te sobra: "+bad.join(", ")+". "+why(bad[0])+" ";
+  if(miss.length)det+="Te falta: "+miss.join(", ")+".";
+  qEnd(f,det,to);
+}
+function qEnd(f,det,to){
+  Q.lock=true;clearInterval(Q.iv);var el=Date.now()-Q.t0;Q.res.push(f);Q.qn++;Q.okc+=f;
+  var pts=f===1?10+Math.round(10*Math.max(0,1-el/(Q.tmax*1000))):(f>0?5:0);Q.score+=pts;
+  say(5,(f===1?"¡Bien! +"+pts+" puntos. ":f>0?"Casi: ½ punto (+"+pts+" puntos). ":(to?"¡Se acabó el tiempo! ":"No era. "))+det,f===1?"ok":(f>0?"info":"warn"));
+  qHud();
+  setTimeout(function(){
+    if(cur!=="g5"||Q.over)return;
+    if(Q.qn<5){qNext();return}
+    var pass=Q.okc>=4,oc=Q.okc;Q.qn=0;Q.okc=0;Q.res=[];$("qbar").style.width="100%";
+    if(pass){Q.lvl++;qHud();say(5,"¡Nivel superado con "+fm(oc)+" puntos de 5! 🎉 Pasas al <b>nivel "+Q.lvl+"</b>: ahora tienes <b>"+qTime()+" segundos</b> por reto.","ok");qBtn("Siguiente nivel")}
+    else{qHud();say(5,"Has sumado "+fm(oc)+" de 5 y necesitas 4. Repite el nivel "+Q.lvl+".","warn");qBtn("Repetir nivel")}
+  },1700);
+}
+})();
+</script>
+</body>
+</html>
